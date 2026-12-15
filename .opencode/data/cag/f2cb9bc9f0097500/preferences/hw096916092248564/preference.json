@@ -1,0 +1,26 @@
+[
+  {
+    "id": "5a1e0d7be2524ee998e9b8a8729d1d14",
+    "userID": "hw096916092248564",
+    "domainID": "hw096916092248564",
+    "type": "Language preference",
+    "content": "User communicates in Chinese (native language) for all interactions",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-11-28T09:06:28.898Z",
+    "updateTime": "2026-12-11T11:48:17.286Z",
+    "isDeleted": false
+  },
+  {
+    "id": "93db22e9084d4e6b92b2ef3e23e1d092",
+    "userID": "hw096916092248564",
+    "domainID": "hw096916092248564",
+    "type": "Frontend framework",
+    "content": "Likely using React or Next.js, inferred from localhost:3000 dev server",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-11T11:48:17.304Z",
+    "updateTime": "2026-12-11T11:48:17.304Z",
+    "isDeleted": false
+  }
+]

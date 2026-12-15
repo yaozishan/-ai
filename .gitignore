@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+.next/
+dist/
+
+# DB / files
+*.sqlite3
+*.db
+uploads/
+minio_data/
+
+# IDE
+.vscode/
+.idea/
