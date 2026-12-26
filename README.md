@@ -43,9 +43,10 @@ npm run dev                     # http://localhost:3000
 后端 `apps/api/.env`（参考 `.env.example`）：
 
 ```
-LLM_PROVIDER=deepseek           # deepseek / zhipu / openai
-LLM_API_KEY=sk-xxx
-LLM_MODEL=deepseek-chat
+LLM_PROVIDER=zhipu              # zhipu（免费）/ deepseek / openai
+LLM_API_KEY=                    # 智谱 bigmodel.cn 创建 Key，无需充值
+LLM_MODEL=glm-4.6v-flash        # 免费视觉+文本模型，支持拍照识别
+LLM_BASE_URL=https://open.bigmodel.cn/api/paas/v4
 DATABASE_URL=sqlite:///./app.db # M1 默认
 
 
@@ -55,7 +56,7 @@ DATABASE_URL=sqlite:///./app.db # M1 默认
 
 -   前端：Next.js 14 + TypeScript + Tailwind + shadcn/ui
 -   后端：FastAPI + SQLAlchemy 2.0 + SQLite(M1)/PostgreSQL+pgvector(M2)
--   AI：DeepSeek-V3 出题 + 智谱 GLM-4 总结，LiteLLM 统一接口
+-   AI：OpenAI 兼容接口（默认智谱免费 `glm-4.6v-flash` 视觉+文本，可切换 DeepSeek）
 -   爬虫/B站：Scrapy + B 站公开搜索 API
 
 详见 `设计方案.md`。

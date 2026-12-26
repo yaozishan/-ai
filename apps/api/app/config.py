@@ -5,10 +5,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # LLM
-    llm_provider: str = "deepseek"
+    # LLM：默认智谱免费视觉模型（输入输出全免费），可切换 DeepSeek / OpenAI 兼容接口
+    llm_provider: str = "zhipu"
     llm_api_key: str = ""
-    llm_model: str = "deepseek-chat"
+    llm_model: str = "glm-4.6v-flash"
+    llm_base_url: str = "https://open.bigmodel.cn/api/paas/v4"
     llm_temperature: float = 0.7
 
     # DB

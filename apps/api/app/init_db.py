@@ -1,8 +1,70 @@
 """建表 + 写入示例数据，方便快速体验。"""
+from datetime import datetime, timedelta
+
 from .database import Base, SessionLocal, engine
 from .models import (
-    Chapter, Course, KnowledgePoint, PastExam, Question, School, Technique,
+    Chapter, Course, KnowledgePoint, PastExam, PracticeAnswer, PracticeSession,
+    Question, School, Technique,
 )
+
+
+def _seed_practice(db):
+    """补齐示例作答记录，让举一反三与学习报告开箱即有数据。"""
+    if db.query(PracticeAnswer).first():
+        return
+
+    extra = [
+        Question(
+            exam_id=None, course_id=1, kp_ids=[1], type="short_answer",
+            stem="求极限 lim(x→0)(1 - cos 2x)/x²",
+            answer="2", solution_md="1 - cos 2x ~ (2x)²/2 = 2x²，故极限为 2。",
+            difficulty=2.5, source_type="ai_generated",
+        ),
+        Question(
+            exam_id=None, course_id=1, kp_ids=[1], type="choice",
+            stem="当 x→0 时，与 tan x - x 等价的无穷小是？",
+            options={"A": "x²/2", "B": "x³/3", "C": "x³", "D": "2x³"},
+            answer="B", solution_md="tan x = x + x³/3 + o(x³)，故 tan x - x ~ x³/3。",
+            difficulty=3.5, source_type="ai_generated",
+        ),
+        Question(
+            exam_id=None, course_id=1, kp_ids=[3], type="short_answer",
+            stem="设 f(x) = x² sin(1/x)（x≠0），求 f'(1)",
+            answer="2sin(1) - cos(1)",
+            solution_md="乘积求导与链式法则：f'(x)=2x sin(1/x) - cos(1/x)。",
+            difficulty=3.0, source_type="ai_generated",
+        ),
+    ]
+    db.add_all(extra)
+    db.flush()
+
+    session = PracticeSession(user_id=1, course_id=1, mode="demo")
+    db.add(session)
+    db.flush()
+
+    # 最近 4 周，正确率逐步提升；错题集中在极限与导数知识点
+    plan = [
+        (3, 6, [1, 1, 2, 3], [False, False, False, True]),
+        (2, 3, [1, 2, 4, 5], [False, True, False, True]),
+        (1, 4, [1, 3, 4, 5], [False, True, True, True]),
+        (0, 2, [1, 3, 4, 5], [True, True, True, True]),
+    ]
+    all_q = db.query(Question).order_by(Question.id).all()
+    for weeks_ago, day_offset, q_indices, results in plan:
+        for q_idx, is_correct in zip(q_indices, results):
+            if q_idx >= len(all_q):
+                continue
+            q = all_q[q_idx]
+            created = datetime.now() - timedelta(weeks=weeks_ago, days=day_offset)
+            db.add(PracticeAnswer(
+                session_id=session.id,
+                question_id=q.id,
+                user_answer=q.answer if is_correct else "（示例错误答案）",
+                is_correct=is_correct,
+                error_type=None if is_correct else "concept",
+                created_at=created,
+            ))
+    db.commit()
 
 
 def init():
@@ -10,7 +72,8 @@ def init():
     db = SessionLocal()
     try:
         if db.query(Course).first():
-            print("已有数据，跳过。")
+            _seed_practice(db)
+            print("已有课程数据，示例作答已按需补齐。")
             return
 
         school = School(name="示例大学")
@@ -61,6 +124,7 @@ def init():
             difficulty=2.0, source_type="official",
         ))
         db.commit()
+        _seed_practice(db)
         print("✅ 建表 + 示例数据完成。")
     finally:
         db.close()
