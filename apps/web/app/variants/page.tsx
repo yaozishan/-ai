@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import ImageCropper from "@/components/image-cropper";
+import MathText from "@/components/math-text";
 
 type Question = {
   id: number;
@@ -168,10 +169,16 @@ export default function VariantsPage() {
           </button>
         </div>
         {base && (
-          <div className="bg-slate-50 rounded-lg p-3 text-sm">
-            <span className="text-xs font-medium text-slate-400">原题：</span>
-            <span className="text-slate-700">{base.stem}</span>
-            {base.answer && <span className="ml-2 text-xs text-emerald-600">参考答案：{base.answer}</span>}
+          <div className="bg-slate-50 rounded-lg p-3 text-sm space-y-1">
+            <div>
+              <span className="text-xs font-medium text-slate-400">原题：</span>
+              <MathText text={base.stem} className="inline text-slate-700" />
+            </div>
+            {base.answer && (
+              <div className="text-xs text-emerald-600">
+                参考答案：<MathText text={base.answer} className="inline" />
+              </div>
+            )}
           </div>
         )}
         {note && (
@@ -219,11 +226,11 @@ export default function VariantsPage() {
                     {v.source_type === "ai_generated" ? "AI 变式" : "相似题"}
                   </span>
                 </div>
-                <p className="font-medium leading-relaxed">{v.stem}</p>
+                <MathText text={v.stem} className="font-medium leading-relaxed" />
                 {v.options && (
                   <ul className="space-y-1 text-sm text-slate-700">
                     {Object.entries(v.options).map(([k, val]) => (
-                      <li key={k} className="flex gap-2"><span className="font-medium">{k}.</span> {String(val)}</li>
+                      <li key={k} className="flex gap-2"><span className="font-medium">{k}.</span> <MathText text={String(val)} className="inline" /></li>
                     ))}
                   </ul>
                 )}
@@ -254,12 +261,16 @@ export default function VariantsPage() {
                     <p className={`font-medium ${g.is_correct ? "text-emerald-700" : "text-rose-700"}`}>
                       {g.is_correct ? "✅ 掌握得不错！" : "❌ 再复盘一下"}
                     </p>
-                    {g.user_answer && <p className="text-xs text-slate-600 mt-1">📷 识别到的手写答案：{g.user_answer}</p>}
-                    {g.ai_feedback && <p className="text-xs text-slate-600 mt-1">{g.ai_feedback}</p>}
+                    {g.user_answer && (
+                      <div className="text-xs text-slate-600 mt-1">
+                        📷 识别到的手写答案：<MathText text={g.user_answer} className="inline" />
+                      </div>
+                    )}
+                    {g.ai_feedback && <MathText text={g.ai_feedback} className="text-xs text-slate-600 mt-1" />}
                     <details className="mt-2">
                       <summary className="cursor-pointer text-xs text-indigo-600 font-medium">查看答案与解析 →</summary>
-                      <p className="mt-1 text-sm text-emerald-700">答案：{v.answer}</p>
-                      {v.solution_md && <pre className="whitespace-pre-wrap text-xs text-slate-600 mt-1">{v.solution_md}</pre>}
+                      <div className="mt-1 text-sm text-emerald-700">答案：<MathText text={v.answer} className="inline" /></div>
+                      {v.solution_md && <MathText text={v.solution_md} className="text-xs text-slate-600 mt-1" />}
                     </details>
                   </div>
                 )}

@@ -1,4 +1,5 @@
 import "./globals.css";
+import "katex/dist/katex.min.css";
 import Nav from "@/components/nav";
 
 export const metadata = { title: "错题复盘 AI 助手" };

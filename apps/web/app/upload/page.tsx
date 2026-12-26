@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { getShareCode } from "@/lib/share";
+import MathText from "@/components/math-text";
 
 type Health = { ai_enabled: boolean; vision_enabled: boolean; model: string };
 type Recognized = { stem: string; answer: string };
@@ -320,20 +321,20 @@ export default function UploadPage() {
           {result.recognized?.stem && (
             <div className="bg-indigo-50 rounded-lg p-3 text-sm">
               <p className="font-medium text-indigo-800">🔍 AI 识别结果</p>
-              <p className="mt-1 text-slate-700 whitespace-pre-wrap">{result.recognized.stem}</p>
+              <MathText text={result.recognized.stem} className="mt-1 text-slate-700" />
             </div>
           )}
           {result.image_url && <img src={result.image_url} alt="已上传错题" className="max-h-48 rounded-lg border border-slate-200" />}
           {result.answer && (
             <div className="bg-emerald-50 rounded-lg p-3 text-sm">
               <p className="font-medium text-emerald-800">✅ 正确答案</p>
-              <p className="mt-1 text-slate-700 whitespace-pre-wrap">{result.answer}</p>
+              <MathText text={result.answer} className="mt-1 text-slate-700" />
             </div>
           )}
           {result.correct_solution && (
             <div className="bg-sky-50 rounded-lg p-3 text-sm">
               <p className="font-medium text-sky-800">📖 答案解析</p>
-              <p className="mt-1 text-slate-700 whitespace-pre-wrap">{result.correct_solution}</p>
+              <MathText text={result.correct_solution} className="mt-1 text-slate-700" />
             </div>
           )}
           <div className="flex flex-wrap gap-3 pt-1">
