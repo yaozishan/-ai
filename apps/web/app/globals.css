@@ -3,27 +3,34 @@
 @tailwind utilities;
 
 :root {
-  --brand: #6366f1;
+  --brand: #7a90ee;
+  --mac-blue: #dcecfe;
+  --mac-pink: #ffe0eb;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply text-slate-800 antialiased;
   font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  /* 蓝粉马卡龙斜向渐变，呼应参考图 */
+  background: linear-gradient(135deg, #e8f3ff 0%, #f3ecfb 50%, #ffeaf1 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
-/* 卡片 */
+/* 卡片：柔和半透明白 + 淡粉描边 + 轻盈蓝调投影 */
 .card {
-  @apply bg-white rounded-2xl border border-slate-200 shadow-sm;
+  @apply bg-white/90 rounded-2xl border border-pink-100 backdrop-blur-sm;
+  box-shadow: 0 8px 24px rgba(122, 144, 238, 0.10);
 }
 
-/* 渐变 */
+/* 蓝粉马卡龙渐变（图标块 / 装饰） */
 .hero-gradient {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  background: linear-gradient(135deg, #78a6e8 0%, #a48fdc 50%, #e88bb4 100%);
 }
 
-/* 渐变文字 */
+/* 蓝粉渐变文字 */
 .hero-text {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  background: linear-gradient(135deg, #5a8fd8 0%, #9179d6 50%, #e07ba9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
