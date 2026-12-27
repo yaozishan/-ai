@@ -23,14 +23,14 @@ body {
   box-shadow: 0 8px 24px rgba(122, 144, 238, 0.10);
 }
 
-/* 蓝粉马卡龙渐变（图标块 / 装饰） */
+/* 蓝粉马卡龙渐变（图标块 / 装饰）— 浅色柔和版 */
 .hero-gradient {
-  background: linear-gradient(135deg, #78a6e8 0%, #a48fdc 50%, #e88bb4 100%);
+  background: linear-gradient(135deg, #a9c9f2 0%, #cbb9ee 50%, #f5c3d9 100%);
 }
 
 /* 蓝粉渐变文字 */
 .hero-text {
-  background: linear-gradient(135deg, #5a8fd8 0%, #9179d6 50%, #e07ba9 100%);
+  background: linear-gradient(135deg, #7ba6e2 0%, #a58edb 50%, #e898be 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
