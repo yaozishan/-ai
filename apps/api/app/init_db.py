@@ -34,6 +34,20 @@ def _seed_practice(db):
             solution_md="乘积求导与链式法则：f'(x)=2x sin(1/x) - cos(1/x)。",
             difficulty=3.0, source_type="ai_generated",
         ),
+        Question(
+            exam_id=None, course_id=1, kp_ids=[], type="short_answer",
+            stem="求函数 y = x³ - 2x 的微分 dy",
+            answer="dy = (3x² - 2)dx",
+            solution_md="由微分定义 dy = y'dx，先求导 y' = 3x² - 2，故 dy = (3x² - 2)dx。",
+            difficulty=2.0, source_type="official",
+        ),
+        Question(
+            exam_id=None, course_id=1, kp_ids=[], type="short_answer",
+            stem="设 y = ln(1 + x²)，求微分 dy",
+            answer="dy = 2x/(1+x²) dx",
+            solution_md="复合函数求导得 y' = 2x/(1+x²)，故 dy = y'dx = 2x/(1+x²) dx。",
+            difficulty=2.5, source_type="official",
+        ),
     ]
     db.add_all(extra)
     db.flush()

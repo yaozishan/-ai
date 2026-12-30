@@ -25,13 +25,16 @@ def _infer_kp_ids(db: Session, q: Question) -> list[int]:
 
 TOPIC_RULES = [
     ("infinitesimal", "无穷小比较", ("等价无穷小", "无穷小")),
+    # 微分需排在积分之前：微分题常同时出现 dy 与 dx，避免被积分的 dx 抢先命中
+    ("differential", "微分计算", ("微分", "dy", "du", "dv", "\\mathrm{d}y", "\\mathrm{d}u", "d(")),
     ("integral", "不定积分", ("\\int", "∫", "积分", "dx")),
     ("limit", "极限的计算", ("\\lim", "lim(", "极限")),
     ("derivative", "导数计算", ("求导", "导数", "f'(", "y'", "\\frac{d}")),
     ("matrix", "矩阵与行列式", ("矩阵", "行列式", "det(")),
 ]
 MATH_TOKENS = (
-    "\\int", "∫", "dx", "sin", "cos", "tan", "ln", "sqrt", "√",
+    "\\int", "∫", "dx", "dy", "du", "dv", "微分", "\\mathrm{d}", "d(",
+    "sin", "cos", "tan", "ln", "sqrt", "√",
     "arcsin", "arccos", "arctan", "lim", "x²", "x^2", "x³", "x^3", "e^",
 )
 
