@@ -34,13 +34,16 @@ function scanMathChar(text: string, from: number, dir: 1 | -1): number {
 }
 
 function renderMath(expr: string, display: boolean): string {
+  // 模型偶尔输出 \\frac 这类双反斜杠命令，规范为单反斜杠；合法的 \\ 换行保持不变
+  const normalized = expr.replace(/\\\\(?=[a-zA-Z])/g, "\\");
   try {
-    return katex.renderToString(expr, {
+    const html = katex.renderToString(normalized, {
       displayMode: display,
       throwOnError: false,
       strict: false,
       trust: false,
     });
+    return html.includes("katex-error") ? "" : html;
   } catch {
     return "";
   }
@@ -86,14 +89,16 @@ function splitBare(text: string): Token[] {
 
 function splitLine(line: string): Token[] {
   const tokens: Token[] = [];
-  const dollar = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g;
+  // 兼容 $...$、$$...$$、\(...\)、\[...\] 四种模型常见公式定界符
+  const delimited = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([^\\\n]+?\\\))/g;
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = dollar.exec(line))) {
+  while ((m = delimited.exec(line))) {
     if (m.index > last) tokens.push(...splitBare(line.slice(last, m.index)));
     const raw = m[0];
-    const display = raw.startsWith("$$");
-    tokens.push({ kind: "math", value: raw.slice(display ? 2 : 1, display ? -2 : -1), display });
+    const display = raw.startsWith("$$") || raw.startsWith("\\[");
+    const wrap = raw.startsWith("$$") || raw.startsWith("\\[") || raw.startsWith("\\(") ? 2 : 1;
+    tokens.push({ kind: "math", value: raw.slice(wrap, -wrap), display });
     last = m.index + raw.length;
   }
   if (last < line.length) tokens.push(...splitBare(line.slice(last)));
