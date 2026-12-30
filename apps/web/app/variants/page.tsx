@@ -82,13 +82,15 @@ export default function VariantsPage() {
     }
   }
 
+  const fallbackCourseId = () => pool.find((q) => q.id === baseId)?.course_id ?? 1;
+
   async function submit(v: Variant) {
     setError("");
     try {
       const r = await api.post<Grade>("/practice/answer", {
         question_id: v.id,
         user_answer: answers[v.id] || "",
-        course_id: v.course_id,
+        course_id: v.course_id ?? fallbackCourseId(),
       });
       setGrades((prev) => ({ ...prev, [v.id]: { is_correct: r.is_correct, ai_feedback: r.ai_feedback } }));
     } catch (e) {
@@ -102,7 +104,7 @@ export default function VariantsPage() {
     try {
       const fd = new FormData();
       fd.append("question_id", String(v.id));
-      fd.append("course_id", String(v.course_id));
+      fd.append("course_id", String(v.course_id ?? fallbackCourseId()));
       fd.append("image", file);
       const started = await api.upload<PhotoTaskStart>("/practice/answer-image", fd);
       for (let i = 0; i < 80; i++) {

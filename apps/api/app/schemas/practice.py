@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class AnswerRequest(BaseModel):
     question_id: int
     user_answer: str
-    course_id: int
+    course_id: int = 1
 
 
 class AnswerOut(BaseModel):

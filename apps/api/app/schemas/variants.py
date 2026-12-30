@@ -10,6 +10,7 @@ class VariantRequest(BaseModel):
 
 class VariantOut(BaseModel):
     id: int
+    course_id: int = 1
     stem: str
     options: dict | None = None
     answer: str
