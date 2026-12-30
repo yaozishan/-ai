@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import MathText from "@/components/math-text";
 
 type Q = {
   id: number; course_id: number; kp_ids: number[]; type: string;
@@ -99,19 +100,19 @@ export default function ExamsPage() {
                   {q.source_type === "official" && <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">真题</span>}
                 </div>
               </div>
-              <p className="mt-3 font-medium leading-relaxed">{q.stem}</p>
+              <p className="mt-3 font-medium leading-relaxed"><MathText text={q.stem} className="inline" /></p>
               {q.options && (
                 <ul className="mt-2 space-y-1 text-sm text-slate-700">
                   {Object.entries(q.options).map(([k, v]) => (
-                    <li key={k} className="flex gap-2"><span className="font-medium">{k}.</span> {String(v)}</li>
+                    <li key={k} className="flex gap-2"><span className="font-medium">{k}.</span> <MathText text={String(v)} className="inline" /></li>
                   ))}
                 </ul>
               )}
               <details className="mt-3">
                 <summary className="cursor-pointer text-sm text-indigo-600 font-medium">查看答案与解析 →</summary>
                 <div className="mt-2 p-3 bg-emerald-50 rounded-lg">
-                  <p className="text-sm"><b className="text-emerald-700">✅ 答案：</b>{q.answer}</p>
-                  {q.solution_md && <pre className="whitespace-pre-wrap text-sm text-slate-700 mt-2">{q.solution_md}</pre>}
+                  <p className="text-sm"><b className="text-emerald-700">✅ 答案：</b><MathText text={q.answer} className="inline" /></p>
+                  {q.solution_md && <MathText text={q.solution_md} className="text-sm text-slate-700 mt-2" />}
                 </div>
               </details>
             </div>

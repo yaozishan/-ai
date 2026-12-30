@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import MathText from "@/components/math-text";
 
 type Mistake = {
   answer_id: number; question_id: number; stem: string; user_answer: string;
@@ -68,13 +69,13 @@ export default function MistakesPage() {
                 <div className="mt-4 space-y-3">
                   {list.map((m) => (
                     <div key={m.answer_id} className="border-l-2 border-rose-200 pl-4 py-1">
-                      <p className="text-sm font-medium">{m.stem}</p>
+                      <p className="text-sm font-medium"><MathText text={m.stem} className="inline" /></p>
                       <div className="mt-1 flex gap-4 text-xs">
-                        <span className="text-rose-600">❌ 你的答案：{m.user_answer}</span>
-                        <span className="text-emerald-600">✅ 正确：{m.correct_answer}</span>
+                        <span className="text-rose-600">❌ 你的答案：<MathText text={m.user_answer} className="inline" /></span>
+                        <span className="text-emerald-600">✅ 正确：<MathText text={m.correct_answer} className="inline" /></span>
                       </div>
                       {m.ai_root_cause && (
-                        <p className="mt-1 text-xs text-slate-500 bg-slate-50 rounded px-2 py-1">🔍 根因：{m.ai_root_cause}</p>
+                        <p className="mt-1 text-xs text-slate-500 bg-slate-50 rounded px-2 py-1">🔍 根因：<MathText text={m.ai_root_cause} className="inline" /></p>
                       )}
                     </div>
                   ))}

@@ -151,7 +151,7 @@ export default function VariantsPage() {
             <span className="text-xs text-slate-500">当前错题 / 原题</span>
             <select value={baseId ?? ""} onChange={(e) => { setBaseId(Number(e.target.value)); setVariants([]); setGrades({}); setAnswers({}); }}
               className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500">
-              {pool.map((q) => <option key={q.id} value={q.id}>#{q.id} {q.stem.slice(0, 60)}</option>)}
+              {pool.map((q) => <option key={q.id} value={q.id}>#{q.id} {q.stem.replace(/\\[()[\]$]|\\(frac|sqrt|ln|lim|int|text|left|right|arcsin|arccos|arctan)/g, "").slice(0, 60)}</option>)}
             </select>
           </label>
           <label className="block">

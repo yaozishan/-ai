@@ -90,7 +90,7 @@ function splitBare(text: string): Token[] {
 function splitLine(line: string): Token[] {
   const tokens: Token[] = [];
   // 兼容 $...$、$$...$$、\(...\)、\[...\] 四种模型常见公式定界符
-  const delimited = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([^\\\n]+?\\\))/g;
+  const delimited = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = delimited.exec(line))) {
@@ -108,8 +108,10 @@ function splitLine(line: string): Token[] {
 /** 把 AI 返回的 LaTeX 源码渲染成正常数学排版，中文说明保持原样 */
 export default function MathText({ text, className = "" }: { text: string; className?: string }) {
   if (!text) return null;
+  const inline = /\binline\b/.test(className);
+  const Root = inline ? "span" : "div";
   return (
-    <div className={`whitespace-pre-wrap ${className}`}>
+    <Root className={`whitespace-pre-wrap ${className}`}>
       {text.split("\n").map((line, li) => (
         <Fragment key={li}>
           {li > 0 && <br />}
@@ -118,13 +120,13 @@ export default function MathText({ text, className = "" }: { text: string; class
             const html = renderMath(tok.value, !!tok.display);
             if (!html) return <Fragment key={ti}>{tok.value}</Fragment>;
             return tok.display ? (
-              <div key={ti} dangerouslySetInnerHTML={{ __html: html }} />
+              <span key={ti} className="block" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
               <span key={ti} dangerouslySetInnerHTML={{ __html: html }} />
             );
           })}
         </Fragment>
       ))}
-    </div>
+    </Root>
   );
 }

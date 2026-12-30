@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import MathText from "@/components/math-text";
 
 type Course = { id: number; name: string; code: string | null };
 type Chapter = { id: number; title: string; order: number };
@@ -106,7 +107,7 @@ export default function KnowledgePage() {
                 </div>
                 {k.card_md ? (
                   <div className="mt-4 prose prose-sm max-w-none">
-                    <pre className="whitespace-pre-wrap text-sm text-slate-700 bg-slate-50 p-4 rounded-xl">{k.card_md}</pre>
+                    <MathText text={k.card_md} className="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl" />
                   </div>
                 ) : (
                   <button onClick={() => genCard(k.id)}
