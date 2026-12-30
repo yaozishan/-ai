@@ -23,9 +23,31 @@ def _infer_kp_ids(db: Session, q: Question) -> list[int]:
     return []
 
 
+TOPIC_RULES = [
+    ("infinitesimal", "无穷小比较", ("等价无穷小", "无穷小")),
+    ("integral", "不定积分", ("\\int", "∫", "积分", "dx")),
+    ("limit", "极限的计算", ("\\lim", "lim(", "极限")),
+    ("derivative", "导数计算", ("求导", "导数", "f'(", "y'", "\\frac{d}")),
+    ("matrix", "矩阵与行列式", ("矩阵", "行列式", "det(")),
+]
+MATH_TOKENS = (
+    "\\int", "∫", "dx", "sin", "cos", "tan", "ln", "sqrt", "√",
+    "arcsin", "arccos", "arctan", "lim", "x²", "x^2", "x³", "x^3", "e^",
+)
+
+
+def _topic_of(stem: str) -> tuple[str | None, str | None]:
+    """按题干特征识别所属题型，供无知识点标签的拍照录入题使用。"""
+    s = (stem or "").lower()
+    for key, name, kws in TOPIC_RULES:
+        if any(k.lower() in s for k in kws):
+            return key, name
+    return None, None
+
+
 def _ai_variants(db: Session, q: Question, kp_ids: list[int], req: VariantRequest) -> list[Question]:
     kps = [db.get(KnowledgePoint, kid) for kid in kp_ids]
-    kp_text = "、".join(k.title for k in kps if k) or "该题涉及的核心知识点"
+    kp_text = "、".join(k.title for k in kps if k) or _topic_of(q.stem)[1] or "该题涉及的核心知识点"
     target_diff = req.difficulty if req.difficulty is not None else q.difficulty
     prompt = (
         f"你是大学课程命题专家。请基于下面这道错题，生成 {req.count} 道同知识点的变式题，"
@@ -69,12 +91,42 @@ def _ai_variants(db: Session, q: Question, kp_ids: list[int], req: VariantReques
     return created
 
 
+def _similarity(q: Question, base: Question, base_topic: str | None, base_kps: set[int]) -> int:
+    """按知识点、题型与公式符号重合度打分；完全相同的题干直接排除。"""
+    if (q.stem or "").strip() == (base.stem or "").strip():
+        return -100
+    score = 0
+    if set(q.kp_ids or []) & base_kps:
+        score += 12
+    topic, _ = _topic_of(q.stem)
+    if base_topic and topic == base_topic:
+        score += 8
+    a, b = (q.stem or "").lower(), (base.stem or "").lower()
+    score += sum(2 for tok in MATH_TOKENS if tok.lower() in a and tok.lower() in b)
+    return score
+
+
 def _similar_from_bank(db: Session, q: Question, kp_ids: list[int], count: int) -> list[Question]:
-    """未配置 AI key 时，从题库按同知识点优先挑相似题。"""
+    """AI 不可用时，按同知识点 + 同题型 + 公式符号重合度从题库挑最相关的相似题。"""
     candidates = [x for x in db.query(Question).all() if x.id != q.id]
-    same_kp = [x for x in candidates if set(x.kp_ids or []) & set(kp_ids)]
-    same_course = [x for x in candidates if x.course_id == q.course_id and x not in same_kp]
-    return (same_kp + same_course)[:count]
+    base_topic, _ = _topic_of(q.stem)
+    base_kps = set(kp_ids or [])
+    scored = [(_similarity(x, q, base_topic, base_kps), x) for x in candidates]
+    scored = [(s, x) for s, x in scored if s > 0]
+    scored.sort(key=lambda pair: (pair[0], pair[1].id), reverse=True)
+    picked = [x for _, x in scored[:count]]
+    if len(picked) < count:
+        chosen = {x.id for x in picked}
+        for x in sorted(candidates, key=lambda item: item.id, reverse=True):
+            if x.id in chosen or x.course_id != q.course_id:
+                continue
+            if (x.stem or "").strip() == (q.stem or "").strip():
+                continue
+            picked.append(x)
+            chosen.add(x.id)
+            if len(picked) >= count:
+                break
+    return picked[:count]
 
 
 @router.post("/variants", response_model=VariantsResponse)
@@ -85,7 +137,7 @@ def generate_variants(req: VariantRequest, db: Session = Depends(get_db)):
 
     kp_ids = _infer_kp_ids(db, q)
     kp_names = [k.title for k in (db.get(KnowledgePoint, kid) for kid in kp_ids) if k]
-    knowledge_point = "、".join(kp_names) or None
+    knowledge_point = "、".join(kp_names) or _topic_of(q.stem)[1]
 
     if settings.llm_api_key:
         try:
