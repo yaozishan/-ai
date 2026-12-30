@@ -58,7 +58,14 @@ export default function VariantsPage() {
         api.get<Question[]>("/questions"),
       ]);
       const mistakeIds = new Set(mistakes.map((m) => m.question_id));
-      const merged = [...questions].sort((a, b) => Number(mistakeIds.has(b.id)) - Number(mistakeIds.has(a.id)));
+      // 拍照录入的题排最前（最新录入优先），其次错题，最后其余题库题
+      const merged = [...questions].sort((a, b) => {
+        const byUpload = Number(b.source_type === "upload") - Number(a.source_type === "upload");
+        if (byUpload) return byUpload;
+        const byMistake = Number(mistakeIds.has(b.id)) - Number(mistakeIds.has(a.id));
+        if (byMistake) return byMistake;
+        return b.id - a.id;
+      });
       setPool(merged);
       setBaseId((prev) => {
         if (preselect && merged.some((q) => q.id === preselect)) return preselect;
