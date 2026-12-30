@@ -87,21 +87,28 @@ function splitBare(text: string): Token[] {
   return tokens;
 }
 
+/** 题库里常见的 x^2、(1+x)^3 等纯文本幂次：仅对不含 LaTeX 命令的行做轻量转换 */
+function normalizePlainPowers(line: string): string {
+  if (/\\/.test(line)) return line;
+  return line.replace(/(\([^()$]+\)|[A-Za-z0-9])\^\{?(-?\d+)\}?/g, (_, base: string, exp: string) => `$${base}^{${exp}}$`);
+}
+
 function splitLine(line: string): Token[] {
   const tokens: Token[] = [];
+  const src = normalizePlainPowers(line);
   // 兼容 $...$、$$...$$、\(...\)、\[...\] 四种模型常见公式定界符
   const delimited = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = delimited.exec(line))) {
-    if (m.index > last) tokens.push(...splitBare(line.slice(last, m.index)));
+  while ((m = delimited.exec(src))) {
+    if (m.index > last) tokens.push(...splitBare(src.slice(last, m.index)));
     const raw = m[0];
     const display = raw.startsWith("$$") || raw.startsWith("\\[");
     const wrap = raw.startsWith("$$") || raw.startsWith("\\[") || raw.startsWith("\\(") ? 2 : 1;
     tokens.push({ kind: "math", value: raw.slice(wrap, -wrap), display });
     last = m.index + raw.length;
   }
-  if (last < line.length) tokens.push(...splitBare(line.slice(last)));
+  if (last < src.length) tokens.push(...splitBare(src.slice(last)));
   return tokens;
 }
 

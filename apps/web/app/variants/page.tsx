@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import ImageCropper from "@/components/image-cropper";
 import MathText from "@/components/math-text";
@@ -47,19 +47,40 @@ export default function VariantsPage() {
   const [photoFor, setPhotoFor] = useState<number | null>(null);
   const [photoSubmitting, setPhotoSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState("");
+  const pickerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const preselect = Number(params.get("question_id") || 0);
-    Promise.all([
-      api.get<Mistake[]>("/practice/mistakes"),
-      api.get<Question[]>("/questions"),
-    ]).then(([mistakes, questions]) => {
+  async function loadPool(keepSelection: boolean, preselect = 0) {
+    try {
+      const [mistakes, questions] = await Promise.all([
+        api.get<Mistake[]>("/practice/mistakes"),
+        api.get<Question[]>("/questions"),
+      ]);
       const mistakeIds = new Set(mistakes.map((m) => m.question_id));
       const merged = [...questions].sort((a, b) => Number(mistakeIds.has(b.id)) - Number(mistakeIds.has(a.id)));
       setPool(merged);
-      setBaseId(preselect && merged.some((q) => q.id === preselect) ? preselect : (merged[0]?.id ?? null));
-    }).catch((e) => setError(`加载题库失败：${e}`));
+      setBaseId((prev) => {
+        if (preselect && merged.some((q) => q.id === preselect)) return preselect;
+        if (keepSelection && prev && merged.some((q) => q.id === prev)) return prev;
+        return merged[0]?.id ?? null;
+      });
+    } catch (e) {
+      setError(`加载题库失败：${e}`);
+    }
+  }
+
+  useEffect(() => {
+    const preselect = Number(new URLSearchParams(window.location.search).get("question_id") || 0);
+    loadPool(false, preselect);
+  }, []);
+
+  useEffect(() => {
+    function onDown(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) setPickerOpen(false);
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
   async function generate(n: number) {
@@ -136,6 +157,10 @@ export default function VariantsPage() {
   }
 
   const base = pool.find((q) => q.id === baseId);
+  const kw = pickerQuery.trim().toLowerCase();
+  const filteredPool = kw
+    ? pool.filter((q) => String(q.id).includes(kw) || q.stem.toLowerCase().includes(kw))
+    : pool;
   const answered = Object.keys(grades).length;
   const correct = Object.values(grades).filter((g) => g.is_correct).length;
 
@@ -149,13 +174,45 @@ export default function VariantsPage() {
       {/* 选择当前错题 */}
       <div className="card p-5 space-y-4">
         <div className="flex flex-wrap items-end gap-4">
-          <label className="block flex-1 min-w-64">
+          <div className="relative flex-1 min-w-64" ref={pickerRef}>
             <span className="text-xs text-slate-500">当前错题 / 原题</span>
-            <select value={baseId ?? ""} onChange={(e) => { setBaseId(Number(e.target.value)); setVariants([]); setGrades({}); setAnswers({}); }}
-              className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500">
-              {pool.map((q) => <option key={q.id} value={q.id}>#{q.id} {q.stem.replace(/\\[()[\]$]|\\(frac|sqrt|ln|lim|int|text|left|right|arcsin|arccos|arctan)/g, "").slice(0, 60)}</option>)}
-            </select>
-          </label>
+            <button type="button" onClick={() => { setPickerOpen((o) => !o); setPickerQuery(""); }}
+              className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-left flex items-center gap-2 hover:border-indigo-400 outline-none focus:border-indigo-500">
+              <span className="flex-1 min-w-0 truncate">
+                {base ? (
+                  <><span className="text-slate-400 mr-1">#{base.id}</span><MathText text={base.stem.slice(0, 80)} className="inline" /></>
+                ) : <span className="text-slate-400">请选择一道错题</span>}
+              </span>
+              <span className="text-slate-400 text-xs">▾</span>
+            </button>
+            {pickerOpen && (
+              <div className="absolute z-30 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+                <div className="p-2 border-b border-slate-100">
+                  <input autoFocus value={pickerQuery} onChange={(e) => setPickerQuery(e.target.value)}
+                    placeholder="搜索编号或题干关键词…"
+                    className="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-400" />
+                </div>
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
+                  {filteredPool.map((q) => (
+                    <button type="button" key={q.id}
+                      onClick={() => {
+                        setBaseId(q.id); setPickerOpen(false); setVariants([]);
+                        setGrades({}); setAnswers({}); setNote(""); setError("");
+                      }}
+                      className={`w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 ${q.id === baseId ? "bg-indigo-50 text-indigo-700" : "text-slate-700"}`}>
+                      <span className="text-slate-400 mr-1">#{q.id}</span>
+                      <MathText text={q.stem.slice(0, 120)} className="inline" />
+                    </button>
+                  ))}
+                  {filteredPool.length === 0 && <p className="p-3 text-xs text-slate-400">没有匹配的题目</p>}
+                </div>
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={() => loadPool(true)} title="拍照录题后点此同步最新错题"
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:border-indigo-400 hover:text-indigo-600">
+            🔄 刷新题库
+          </button>
           <label className="block">
             <span className="text-xs text-slate-500">生成数量</span>
             <select value={count} onChange={(e) => setCount(Number(e.target.value))}
