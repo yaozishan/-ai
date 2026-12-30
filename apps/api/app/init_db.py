@@ -78,6 +78,15 @@ def _seed_practice(db):
                 error_type=None if is_correct else "concept",
                 created_at=created,
             ))
+    # 补充微分示例作答，让学习报告覆盖微分薄弱项
+    for stem in ("求函数 y = x³ - 2x 的微分 dy", "设 y = ln(1 + x²)，求微分 dy"):
+        dq = db.query(Question).filter_by(stem=stem).first()
+        if dq and not db.query(PracticeAnswer).filter_by(question_id=dq.id).first():
+            db.add(PracticeAnswer(
+                session_id=session.id, question_id=dq.id,
+                user_answer="（示例错误答案）", is_correct=False, error_type="concept",
+                created_at=datetime.now() - timedelta(days=1),
+            ))
     db.commit()
 
 
@@ -100,13 +109,16 @@ def init():
 
         ch1 = Chapter(course_id=course.id, title="极限与连续", order=1)
         ch2 = Chapter(course_id=course.id, title="导数与微分", order=2)
-        db.add_all([ch1, ch2])
+        ch3 = Chapter(course_id=course.id, title="不定积分", order=3)
+        db.add_all([ch1, ch2, ch3])
         db.flush()
 
         kp1 = KnowledgePoint(chapter_id=ch1.id, title="极限的计算", importance=0.9, difficulty=0.6)
         kp2 = KnowledgePoint(chapter_id=ch1.id, title="无穷小比较", importance=0.6, difficulty=0.7)
         kp3 = KnowledgePoint(chapter_id=ch2.id, title="导数的定义", importance=0.8, difficulty=0.5)
-        db.add_all([kp1, kp2, kp3])
+        kp4 = KnowledgePoint(chapter_id=ch3.id, title="不定积分", importance=0.9, difficulty=0.7)
+        kp5 = KnowledgePoint(chapter_id=ch2.id, title="微分计算", importance=0.7, difficulty=0.5)
+        db.add_all([kp1, kp2, kp3, kp4, kp5])
         db.flush()
 
         db.add(Technique(

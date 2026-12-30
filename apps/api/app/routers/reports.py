@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..deps import get_db
 from ..models import KnowledgePoint, PracticeAnswer, Question
+from ..topic_utils import topic_kp_title
 
 router = APIRouter()
 
@@ -46,17 +47,29 @@ def build_summary(db: Session) -> dict:
             "accuracy": round(b["correct"] * 100 / b["total"], 1) if b["total"] else 0.0,
         })
 
-    # 薄弱知识点排行（按错题次数）
-    kp_counter: dict[int, int] = {}
+    # 薄弱知识点排行（按错题次数）；无知识点标签的拍照录入题，按题干自动归入不定积分/微分计算等
+    title_to_id = {title: kid for kid, title in kp_map.items()}
+    kp_counter: dict[str, int] = {}
     for a in answers:
         if a.is_correct:
             continue
         q = q_map.get(a.question_id)
-        for kid in (q.kp_ids or []) if q else []:
-            kp_counter[kid] = kp_counter.get(kid, 0) + 1
+        if not q:
+            continue
+        titles = [kp_map[kid] for kid in (q.kp_ids or []) if kid in kp_map]
+        if not titles:
+            inferred = topic_kp_title(q.stem)
+            if inferred:
+                titles = [inferred]
+        for title in titles:
+            kp_counter[title] = kp_counter.get(title, 0) + 1
     weak_points = [
-        {"kp_id": kid, "title": kp_map.get(kid, f"知识点 #{kid}"), "mistakes": cnt}
-        for kid, cnt in sorted(kp_counter.items(), key=lambda x: -x[1])
+        {
+            "kp_id": title_to_id.get(title, -1000 - sum(ord(c) for c in title)),
+            "title": title,
+            "mistakes": cnt,
+        }
+        for title, cnt in sorted(kp_counter.items(), key=lambda x: (-x[1], x[0]))
     ]
 
     total = len(answers)

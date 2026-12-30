@@ -7,6 +7,7 @@ from ..deps import get_db
 from ..models import KnowledgePoint, Question
 from ..schemas.variants import VariantOut, VariantRequest, VariantsResponse
 from ..services.ai.llm import chat_json
+from ..topic_utils import MATH_TOKENS, detect_topic as _topic_of
 
 router = APIRouter()
 
@@ -21,31 +22,6 @@ def _infer_kp_ids(db: Session, q: Question) -> list[int]:
             return [kp.id]
     # 匹配不到时不要强行套用第一个知识点，避免把上传的积分题误标成「极限的计算」
     return []
-
-
-TOPIC_RULES = [
-    ("infinitesimal", "无穷小比较", ("等价无穷小", "无穷小")),
-    # 微分需排在积分之前：微分题常同时出现 dy 与 dx，避免被积分的 dx 抢先命中
-    ("differential", "微分计算", ("微分", "dy", "du", "dv", "\\mathrm{d}y", "\\mathrm{d}u", "d(")),
-    ("integral", "不定积分", ("\\int", "∫", "积分", "dx")),
-    ("limit", "极限的计算", ("\\lim", "lim(", "极限")),
-    ("derivative", "导数计算", ("求导", "导数", "f'(", "y'", "\\frac{d}")),
-    ("matrix", "矩阵与行列式", ("矩阵", "行列式", "det(")),
-]
-MATH_TOKENS = (
-    "\\int", "∫", "dx", "dy", "du", "dv", "微分", "\\mathrm{d}", "d(",
-    "sin", "cos", "tan", "ln", "sqrt", "√",
-    "arcsin", "arccos", "arctan", "lim", "x²", "x^2", "x³", "x^3", "e^",
-)
-
-
-def _topic_of(stem: str) -> tuple[str | None, str | None]:
-    """按题干特征识别所属题型，供无知识点标签的拍照录入题使用。"""
-    s = (stem or "").lower()
-    for key, name, kws in TOPIC_RULES:
-        if any(k.lower() in s for k in kws):
-            return key, name
-    return None, None
 
 
 def _ai_variants(db: Session, q: Question, kp_ids: list[int], req: VariantRequest) -> list[Question]:
