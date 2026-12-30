@@ -172,7 +172,7 @@ export default function VariantsPage() {
       </header>
 
       {/* 选择当前错题 */}
-      <div className="card p-5 space-y-4">
+      <div className={`card relative p-5 space-y-4 ${pickerOpen ? "z-40" : "z-20"}`}>
         <div className="flex flex-wrap items-end gap-4">
           <div className="relative flex-1 min-w-64" ref={pickerRef}>
             <span className="text-xs text-slate-500">当前错题 / 原题</span>
@@ -186,7 +186,7 @@ export default function VariantsPage() {
               <span className="text-slate-400 text-xs">▾</span>
             </button>
             {pickerOpen && (
-              <div className="absolute z-30 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+              <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
                 <div className="p-2 border-b border-slate-100">
                   <input autoFocus value={pickerQuery} onChange={(e) => setPickerQuery(e.target.value)}
                     placeholder="搜索编号或题干关键词…"
